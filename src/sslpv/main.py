@@ -45,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to the JSON server config file.",
     )
 
+    # config subcommand (interactive; no required args)
+    subparsers.add_parser(
+        "config",
+        help="Create a server config.json interactively (rclone-style prompts).",
+    )
+
     # client subcommand
     client_parser = subparsers.add_parser(
         "client",
@@ -152,6 +158,24 @@ def _run_server_subcommand(args: argparse.Namespace) -> int:
         return 1
 
 
+def _run_config_subcommand(args: argparse.Namespace) -> int:
+    """Handle the 'config' subcommand (interactive config.json builder).
+
+    Args:
+        args(argparse.Namespace): Parsed arguments (no options for this subcommand).
+
+    Return:
+        exit_code(int): 0 on success, non-zero on error or abort.
+    """
+    from sslpv.services.config_wizard import run_config
+
+    try:
+        return run_config()
+    except KeyboardInterrupt:
+        print_message("Aborted.", "fg:ansiyellow")
+        return 1
+
+
 def _run_client_subcommand(args: argparse.Namespace) -> int:
     """Handle the 'client' subcommand.
 
@@ -204,6 +228,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if args.subcommand == "server":
         return _run_server_subcommand(args)
+
+    if args.subcommand == "config":
+        return _run_config_subcommand(args)
 
     if args.subcommand == "client":
         return _run_client_subcommand(args)

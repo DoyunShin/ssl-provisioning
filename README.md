@@ -46,6 +46,26 @@ uv pip install '.[server]'   # or: pip install '.[server]'
 
 ---
 
+## Interactive configuration
+
+Instead of writing `config.json` by hand, run the interactive builder:
+
+```sh
+sslpv config
+```
+
+It asks for the certificate paths, host/port, and optional settings with rclone-style
+prompts (an empty answer accepts the shown default). It **auto-generates a strong API
+key** for you — uppercase + lowercase + digits, at least 64 characters — and lets you add
+more keys (type your own, or leave the prompt blank to generate another). The file is
+written with `0600` permissions. The generated key is shown once at creation time; save it,
+because the client needs it to authenticate.
+
+A strong, randomly generated key matters: the authentication proof is offline-guessable if
+TLS is ever bypassed (`--insecure`), so a high-entropy key is the safe default.
+
+---
+
 ## Server
 
 ### Starting the server

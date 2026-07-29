@@ -306,3 +306,36 @@ def test_main_server_missing_extra_returns_one(monkeypatch):
 
     result = main(["server", "--config", "x.json"])
     assert result == 1
+
+
+# ---------------------------------------------------------------------------
+# config subcommand
+# ---------------------------------------------------------------------------
+
+
+def test_build_parser_config_subcommand():
+    parser = build_parser()
+    args = parser.parse_args(["config"])
+    assert args.subcommand == "config"
+
+
+def test_main_config_dispatches_to_run_config(monkeypatch):
+    sentinel = 9
+
+    def fake_run_config() -> int:
+        return sentinel
+
+    monkeypatch.setattr("sslpv.services.config_wizard.run_config", fake_run_config)
+
+    result = main(["config"])
+    assert result == sentinel
+
+
+def test_main_config_keyboard_interrupt_returns_one(monkeypatch):
+    def fake_run_config() -> int:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sslpv.services.config_wizard.run_config", fake_run_config)
+
+    result = main(["config"])
+    assert result == 1
