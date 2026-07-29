@@ -45,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to the JSON server config file.",
     )
 
+    # setup subcommand (interactive; no required args)
+    subparsers.add_parser(
+        "setup",
+        help="Register the sslpv server as a systemd service (interactive).",
+    )
+
     # config subcommand (interactive; no required args)
     subparsers.add_parser(
         "config",
@@ -158,6 +164,24 @@ def _run_server_subcommand(args: argparse.Namespace) -> int:
         return 1
 
 
+def _run_setup_subcommand(args: argparse.Namespace) -> int:
+    """Handle the 'setup' subcommand (interactive systemd service registration).
+
+    Args:
+        args(argparse.Namespace): Parsed arguments (no options for this subcommand).
+
+    Return:
+        exit_code(int): 0 on success, non-zero on error or abort.
+    """
+    from sslpv.services.setup import run_setup
+
+    try:
+        return run_setup()
+    except KeyboardInterrupt:
+        print_message("Aborted.", "fg:ansiyellow")
+        return 1
+
+
 def _run_config_subcommand(args: argparse.Namespace) -> int:
     """Handle the 'config' subcommand (interactive config.json builder).
 
@@ -228,6 +252,9 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if args.subcommand == "server":
         return _run_server_subcommand(args)
+
+    if args.subcommand == "setup":
+        return _run_setup_subcommand(args)
 
     if args.subcommand == "config":
         return _run_config_subcommand(args)

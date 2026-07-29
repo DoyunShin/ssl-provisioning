@@ -66,6 +66,25 @@ TLS is ever bypassed (`--insecure`), so a high-entropy key is the safe default.
 
 ---
 
+## Setup (systemd service)
+
+To run the server as a persistent daemon, register it as a systemd service:
+
+```sh
+sslpv setup
+```
+
+It detects whether you are root and proposes a **system unit**
+(`/etc/systemd/system/sslpv.service`, requires root) or a **user unit**
+(`~/.config/systemd/user/sslpv.service`), but always lets you choose. It then confirms the
+`sslpv` executable path and the config path, previews the generated unit file, writes it,
+and (if `systemctl` is available) offers to `daemon-reload` and `enable --now` the service.
+For a user unit, run `loginctl enable-linger` so the service runs without an active login.
+
+Create the config first with `sslpv config`, then run `sslpv setup`.
+
+---
+
 ## Server
 
 ### Starting the server

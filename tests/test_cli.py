@@ -309,6 +309,39 @@ def test_main_server_missing_extra_returns_one(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# setup subcommand
+# ---------------------------------------------------------------------------
+
+
+def test_build_parser_setup_subcommand():
+    parser = build_parser()
+    args = parser.parse_args(["setup"])
+    assert args.subcommand == "setup"
+
+
+def test_main_setup_dispatches_to_run_setup(monkeypatch):
+    sentinel = 7
+
+    def fake_run_setup() -> int:
+        return sentinel
+
+    monkeypatch.setattr("sslpv.services.setup.run_setup", fake_run_setup)
+
+    result = main(["setup"])
+    assert result == sentinel
+
+
+def test_main_setup_keyboard_interrupt_returns_one(monkeypatch):
+    def fake_run_setup() -> int:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("sslpv.services.setup.run_setup", fake_run_setup)
+
+    result = main(["setup"])
+    assert result == 1
+
+
+# ---------------------------------------------------------------------------
 # config subcommand
 # ---------------------------------------------------------------------------
 
